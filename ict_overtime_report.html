@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICT Team (Overtime) - Daily Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        /* Style for the logo container */
+        .logo-container {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ccc;
+        }
+        .logo-container img {
+            max-width: 150px; /* Adjust size as needed */
+            height: auto;
+        }
+        h2 {
+            color: #333;
+            padding-bottom: 5px;
+        }
+        .overtime-table-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+            border: 1px solid #ccc;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        /* Styling for the header row - YELLOW/GOLD */
+        th {
+            background-color: #FFC300; /* Vibrant Gold/Yellow */
+            color: black; 
+            padding: 10px 15px;
+            border: 1px solid #FFAD00; 
+            text-transform: uppercase;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        /* Styling for data rows */
+        td {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            background-color: white;
+            white-space: nowrap;
+        }
+        tr:nth-child(even) td {
+            background-color: #f9f9f9;
+        }
+        /* Styling for the footer row (Totals) */
+        tfoot td {
+            font-weight: bold;
+            background-color: #d1d1d1; /* Light gray background for totals */
+            border-top: 3px solid #333;
+        }
+        /* Highlight the Grand Total cell */
+        tfoot td:last-child {
+            background-color: #FFAD00; /* Yellow for Grand Total */
+            color: black;
+        }
+
+        /* Form Styling */
+        #overtime-form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        #overtime-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        #overtime-form input, #overtime-form select, #overtime-form textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; 
+        }
+        /* Style for the custom reason textarea, hidden by default */
+        #custom-reason-container {
+            display: none; 
+            margin-top: 10px;
+        }
+        #overtime-form .full-width {
+            grid-column: 1 / -1; 
+        }
+        #overtime-form button {
+            background-color: #A90000;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        #overtime-form button:hover {
+            background-color: #8B0000;
+        }
+        #export-button {
+            background-color: #007bff;
+            margin-top: 15px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            color: white;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="logo-container">
+        <img src="total_cx_logo.png" alt="Total CX Logo"> 
+    </div>
+
+    <h2>ICT Team (Overtime) - Daily Submission</h2>
+
+    <div class="overtime-table-container">
+        <table id="overtime-data-table">
+            <thead>
+                <tr>
+                    <th>Staff ID</th>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Time started</th>
+                    <th>Time ended</th>
+                    <th>Support area</th>
+                    <th>Reason</th>
+                    <th>Total hours OT (Before 19:00)</th>
+                    <th>Total hours HD (After 19:00)</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+            <tfoot>
+                <tr id="totals-row">
+                    <td colspan="7" style="text-align: right;">GRAND TOTALS:</td>
+                    <td id="total-ot">0.00</td>
+                    <td id="total-hd">0.00</td>
+                </tr>
+                <tr id="grand-total-row">
+                    <td colspan="8" style="text-align: right;">OVERALL TOTAL HOURS WORKED (OT + HD):</td>
+                    <td id="total-worked">0.00</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    
+    <button id="export-button" onclick="exportData()">Export Data to Excel (Then Print/Convert to PDF)</button>
+    <br><br>
+
+    <h3>Add New Overtime Entry</h3>
+    <form id="overtime-form">
+        <div>
+            <label for="employee-select">Staff ID & Name</label>
+            <select id="employee-select" required>
+                <option value="" disabled selected>Select Employee</option>
+                <option value="100831|Mohammed Jaffer">100831 | Mohammed Jaffer</option>
+                <option value="102124|Husain Alasafra">102124 | Husain Alasafra</option>
+                <option value="102566|Ali A.Rasool">102566 | Ali A.Rasool</option>
+                <option value="100909|Kumail Alhaddad">100909 | Kumail Alhaddad</option>
+                </select>
+        </div>
+        <div>
+            <label for="date">Date</label>
+            <input type="date" id="date" required>
+        </div>
+        <div>
+            <label for="time-started">Time started</label>
+            <input type="time" id="time-started" required>
+        </div>
+        <div>
+            <label for="time-ended">Time ended</label>
+            <input type="time" id="time-ended" required>
+        </div>
+        <div>
+            <label for="support-area">Support area</label>
+            <input type="text" id="support-area" required>
+        </div>
+        
+        <div class="full-width">
+            <label for="reason-select">Reason</label>
+            <select id="reason-select" onchange="toggleCustomReason()" required>
+                <option value="" disabled selected>Select Reason</option>
+                <option value="Normal duty">Normal duty</option>
+                <option value="CUSTOM">Other Reason (Write below)</option>
+            </select>
+
+            <div id="custom-reason-container">
+                <label for="custom-reason">Custom Reason:</label>
+                <textarea id="custom-reason" rows="2"></textarea>
+            </div>
+        </div>
+
+        <div class="full-width">
+            <button type="submit">Add Entry</button>
+        </div>
+    </form>
+    
+    <script>
+        // Define the split time (7:00 PM) in minutes from midnight
+        const SPLIT_TIME_MINUTES = 19 * 60; 
+
+        // Function to show/hide the custom textarea
+        function toggleCustomReason() {
+            const reasonSelect = document.getElementById('reason-select');
+            const customContainer = document.getElementById('custom-reason-container');
+            
+            if (reasonSelect.value === 'CUSTOM') {
+                customContainer.style.display = 'block';
+                document.getElementById('custom-reason').setAttribute('required', 'required');
+            } else {
+                customContainer.style.display = 'none';
+                document.getElementById('custom-reason').removeAttribute('required');
+            }
+        }
+
+        // --- Grand Total Calculation Function ---
+        function updateTotals() {
+            const tableBody = document.getElementById('overtime-data-table').getElementsByTagName('tbody')[0];
+            let grandTotalOT = 0;
+            let grandTotalHD = 0;
+
+            // Loop through all data rows 
+            for (let i = 0; i < tableBody.rows.length; i++) {
+                // OT is in column 7 (index 7), HD is in column 8 (index 8)
+                const otCell = tableBody.rows[i].cells[7]; 
+                const hdCell = tableBody.rows[i].cells[8]; 
+                
+                grandTotalOT += parseFloat(otCell.textContent) || 0;
+                grandTotalHD += parseFloat(hdCell.textContent) || 0;
+            }
+
+            const totalWorked = grandTotalOT + grandTotalHD;
+
+            // Update footer cells
+            document.getElementById('total-ot').textContent = grandTotalOT.toFixed(2);
+            document.getElementById('total-hd').textContent = grandTotalHD.toFixed(2);
+            document.getElementById('total-worked').textContent = totalWorked.toFixed(2);
+        }
+
+        // Core calculation function
+        function calculateOvertimeHours(startDate, endDate) {
+            let otHours = 0; 
+            let hdHours = 0; 
+            const totalDurationMinutes = (endDate.getTime() - startDate.getTime()) / 60000;
+
+            if (totalDurationMinutes <= 0) {
+                return { ot: 0.00, hd: 0.00 };
+            }
+
+            const startMinutesOfDay = startDate.getHours() * 60 + startDate.getMinutes();
+            const endMinutesOfDay = endDate.getHours() * 60 + endDate.getMinutes();
+
+            const splitPointStartDay = SPLIT_TIME_MINUTES; 
+
+            // Case 1: Shift is entirely BEFORE 19:00 (Same day)
+            if (startDate.getDate() === endDate.getDate() && endMinutesOfDay <= splitPointStartDay) {
+                otHours = totalDurationMinutes / 60;
+            } 
+            
+            // Case 2: Shift is entirely AFTER 19:00 (Same day)
+            else if (startDate.getDate() === endDate.getDate() && startMinutesOfDay >= splitPointStartDay) {
+                hdHours = totalDurationMinutes / 60;
+            } 
+            
+            // Case 3: Shift spans the 19:00 split (Same day)
+            else if (startDate.getDate() === endDate.getDate() && startMinutesOfDay < splitPointStartDay && endMinutesOfDay > splitPointStartDay) {
+                // Time before 19:00 (OT)
+                const otDurationMinutes = splitPointStartDay - startMinutesOfDay;
+                otHours = otDurationMinutes / 60;
+
+                // Time after 19:00 (HD)
+                const hdDurationMinutes = endMinutesOfDay - splitPointStartDay;
+                hdHours = hdDurationMinutes / 60;
+            }
+
+            // Case 4: Shift is Overnight (Spans midnight)
+            else if (startDate.getTime() < endDate.getTime() && startDate.getDate() !== endDate.getDate()) {
+                
+                // 1. OT on Day 1 (before 19:00)
+                if (startMinutesOfDay < splitPointStartDay) {
+                    otHours += (splitPointStartDay - startMinutesOfDay) / 60;
+                }
+                
+                // 2. HD from Day 1 to Day 2
+                // HD starts at max(start time, 19:00)
+                const hdStart = Math.max(startMinutesOfDay, splitPointStartDay); 
+                hdHours += ( (24 * 60) - hdStart) / 60; // Time from HD start to midnight
+
+                // HD on Day 2 (from 00:00 day 2 to End Time day 2)
+                hdHours += endMinutesOfDay / 60;
+            }
+            
+            return { 
+                ot: otHours.toFixed(2), 
+                hd: hdHours.toFixed(2) 
+            };
+        }
+
+
+        document.getElementById('overtime-form').addEventListener('submit', function(event) {
+            event.preventDefault(); 
+
+            const form = event.target;
+            
+            // 1. Collect Data from Form
+            const employeeValue = form.elements['employee-select'].value;
+            const [staffId, name] = employeeValue.split('|'); 
+            
+            const date = form.elements['date'].value;
+            const timeStarted = form.elements['time-started'].value;
+            const timeEnded = form.elements['time-ended'].value;
+            const supportArea = form.elements['support-area'].value;
+            
+            // Determine the final reason
+            let finalReason;
+            const reasonSelectValue = document.getElementById('reason-select').value;
+            if (reasonSelectValue === 'CUSTOM') {
+                finalReason = document.getElementById('custom-reason').value.trim();
+                if (finalReason === "") {
+                    alert("Please enter a custom reason or select 'Normal duty'.");
+                    return; 
+                }
+            } else {
+                finalReason = reasonSelectValue; 
+            }
+
+            // 2. Prepare Date Objects for calculation
+            const start = new Date(date + 'T' + timeStarted + ':00');
+            let end = new Date(date + 'T' + timeEnded + ':00');
+
+            // Adjust end date if the shift spans midnight
+            if (end.getTime() < start.getTime()) {
+                end.setDate(end.getDate() + 1);
+            }
+            
+            // 3. Calculate Split Hours
+            const { ot, hd } = calculateOvertimeHours(start, end);
+
+            // 4. Create a New Table Row
+            const tableBody = document.getElementById('overtime-data-table').getElementsByTagName('tbody')[0];
+            const newRow = tableBody.insertRow();
+            
+            // Insert cells and data
+            newRow.insertCell().textContent = staffId;
+            newRow.insertCell().textContent = name;
+            newRow.insertCell().textContent = date;
+            newRow.insertCell().textContent = timeStarted;
+            newRow.insertCell().textContent = timeEnded;
+            newRow.insertCell().textContent = supportArea;
+            newRow.insertCell().textContent = finalReason;
+            newRow.insertCell().textContent = ot; // Total hours OT
+            newRow.insertCell().textContent = hd; // Total hours HD
+
+            // 5. Update Totals
+            updateTotals();
+
+            // 6. Clear the Form and reset custom reason visibility
+            form.reset();
+            toggleCustomReason(); 
+        });
+
+        // Function to Export Data to Excel 
+        function exportData() {
+            const table = document.getElementById('overtime-data-table');
+            // When exporting to XLS, use the table's innerHTML including the <tfoot>
+            const html = table.outerHTML; 
+            const filename = 'ICT_Overtime_Report_' + new Date().toISOString().slice(0, 10) + '.xls';
+            const dataUri = 'data:application/vnd.ms-excel,' + encodeURIComponent(html);
+            
+            const link = document.createElement('a');
+            link.href = dataUri;
+            link.download = filename;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('Data exported successfully to Excel! The totals row is included. Please open the Excel file and use the "Save as PDF" or "Print to PDF" function to finalize the document with the yellow branding.');
+        }
+
+        // Initial call to set totals to 0.00 when the page loads
+        updateTotals(); 
+    </script>
+
+</body>
+</html>
